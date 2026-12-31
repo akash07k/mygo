@@ -198,6 +198,10 @@ top stays there while its rows scroll under it.
 - `SelectMany(set)` chooses several rows by key (`*ui.Set[K]`).
 - `OnActivate(fn)` runs `fn(item)` on a double click or Enter.
 - `RowLabel(fn)` names rows for type-ahead selection and assistive technology.
+- `TypeAheadLabel(fn)` names rows only for type-ahead, without changing their
+  accessible names. It searches logical rows off screen and wins over
+  `RowLabel` for typing regardless of call order. Moving columns does not
+  change the text searched; supply the stable name of the item.
 - `DragSelect()`, `Reorder(move)`, `DragRows(fn)` and `DragLabel(fn)` drag
   over, move and drag out rows as a [list](list.md)'s do.
 - `table.Rows` is the underlying `*ui.ListElement[T, K]`, for `ScrollTo`,

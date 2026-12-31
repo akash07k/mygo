@@ -702,6 +702,13 @@ func (tb *TableElement[T, K]) RowLabel(fn func(T) string) *TableElement[T, K] {
 	return tb
 }
 
+// TypeAheadLabel names rows for type-ahead selection without changing
+// their accessible names.
+func (tb *TableElement[T, K]) TypeAheadLabel(fn func(T) string) *TableElement[T, K] {
+	tb.Rows.TypeAheadLabel(fn)
+	return tb
+}
+
 // Style sets the element's style, as Element.Style does.
 func (tb *TableElement[T, K]) Style(attrs ...style.Attr) *TableElement[T, K] {
 	tb.Element.Style(attrs...)

@@ -93,8 +93,9 @@ type ListElement[T any, K comparable] struct {
 	ch *choice[K]
 	// items are the items shown.
 	items []T
-	// label names an item, for assistive technology and typing.
-	label func(T) string
+	// label names an item for assistive technology; typeAheadLabel, when
+	// set, gives typing a separate name.
+	label, typeAheadLabel func(T) string
 	// toggles makes a click on a row toggle it in or out of the choice,
 	// as a Cmd-click, and toggleAt one where it reports true
 	// (Toggles, ToggleAt).
@@ -863,12 +864,24 @@ func (l *ListElement[T, K]) RowStyle(s style.Attr) *ListElement[T, K] {
 	return l
 }
 
-// RowLabel names the items: assistive technology reads a row's name, and
-// typing the first letters of a name while the list has the focus chooses
-// its row. A row's name follows the signals fn reads, as a Label given a
-// function does; a row the row function names with Label keeps its own.
+// RowLabel names the items for assistive technology. Unless TypeAheadLabel
+// is set, typing the first letters of the name while the list has the focus
+// chooses its row. A row's name follows the signals fn reads, as a Label
+// given a function does; a row the row function names with Label keeps its
+// own.
 func (l *ListElement[T, K]) RowLabel(fn func(T) string) *ListElement[T, K] {
 	l.label = fn
+	if l.typeAheadLabel == nil {
+		l.ch.label = func(i int) string { return fn(l.items[i]) }
+	}
+	return l
+}
+
+// TypeAheadLabel names items for type-ahead selection without changing
+// their accessible row names. It works for rows off screen. When RowLabel
+// is set too, TypeAheadLabel is used for typing regardless of call order.
+func (l *ListElement[T, K]) TypeAheadLabel(fn func(T) string) *ListElement[T, K] {
+	l.typeAheadLabel = fn
 	l.ch.label = func(i int) string { return fn(l.items[i]) }
 	return l
 }

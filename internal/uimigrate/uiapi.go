@@ -263,7 +263,8 @@ var uiMethods = set(
 	"TextClient", "TextInputClient", "TextRanges", "TextSelection", "ToggleAt", "Toggles",
 	"Tooltip", "TooltipAtPointer", "TooltipFollowsPointer", "TooltipPlacement",
 	"TooltipTruncated", "TrackLines", "TrackScroll", "Transitioning", "TruncateMiddle",
-	"TruncateStart", "Truncated", "TypeToEdit", "Unselectable", "Valid", "Validate", "Value",
+	"TruncateStart", "Truncated", "TypeAheadLabel", "TypeToEdit", "Unselectable", "Valid",
+	"Validate", "Value",
 	"VirtualColumns", "Visible", "WindowToLocal",
 )
 

@@ -119,6 +119,9 @@ what is around it, as the list's own `OnPointer`, as before 1.0.
   selection while the list has the focus. A row's name follows the signals
   `fn` reads; a row the row function names with `Label` keeps that name,
   and `fn` still serves type-ahead.
+- `TypeAheadLabel(fn)` separately names items for type-ahead without changing
+  their accessible row names. It works for rows off screen. When both it and
+  `RowLabel` are set, it wins for type-ahead regardless of call order.
 - `DragSelect()` lets a drag over the rows choose them, with `SelectMany`:
   those from the row pressed to the one under the pointer, besides the rows
   chosen when Cmd (Ctrl on Linux and Windows) was held as it began. Held
