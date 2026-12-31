@@ -46,10 +46,10 @@ func (*Backend) NewTray(string, platform.TrayHandler) (platform.Tray, error) {
 	return nil, errUnsupported
 }
 func (*Backend) RegisterHotkey(int, string, platform.HotkeyOptions) error { return errUnsupported }
-func (*Backend) UnregisterHotkey(int)                     {}
-func (*Backend) NotificationsSupported() bool             { return false }
-func (*Backend) WebViewAvailable() bool                   { return false }
-func (*Backend) RemoveNotification(string)                {}
+func (*Backend) UnregisterHotkey(int)                                     {}
+func (*Backend) NotificationsSupported() bool                             { return false }
+func (*Backend) WebViewAvailable() bool                                   { return false }
+func (*Backend) RemoveNotification(string)                                {}
 
 func (*Backend) ShowNotification(_ *platform.Notification, done func(error)) {
 	done(errUnsupported)
@@ -60,33 +60,36 @@ func (*Backend) RemoveAllNotifications() {}
 // App does nothing, or reports that it cannot.
 type App struct{}
 
-func (App) SetActivationPolicy(string)                        {}
-func (App) Activate()                                         {}
-func (App) AllowForeground()                                  {}
-func (App) WithActivationToken(_ string, fn func())           { fn() }
-func (App) Hide()                                             {}
-func (App) Unhide()                                           {}
-func (App) IsHidden() bool                                    { return false }
-func (App) IsActive() bool                                    { return false }
-func (App) SetBadge(string)                                   {}
-func (App) Badge() string                                     { return "" }
-func (App) Bounce(bool) int                                   { return 0 }
-func (App) CancelBounce(int)                                  {}
-func (App) SetDockIcon([]byte) error                          { return errUnsupported }
-func (App) ShowAboutPanel(platform.AboutPanelOptions)         {}
-func (App) PreferredLanguages() []string                      { return []string{"en-US"} }
-func (App) Region() platform.Region                           { return platform.Region{FirstWeekday: -1} }
-func (App) SavedLocale() (string, bool)                       { return "", false }
-func (App) SaveLocale(string) bool                            { return false }
-func (App) SetLanguages([]string, bool)                       {}
-func (App) Package() (platform.PackageInfo, bool)             { return platform.PackageInfo{}, false }
-func (App) RegisterURLScheme(string, string, string) error    { return errUnsupported }
-func (App) UnregisterURLScheme(string, string, string) error  { return errUnsupported }
-func (App) IsURLSchemeRegistered(string, string, string) bool { return false }
+func (App) SetActivationPolicy(string)                                {}
+func (App) Activate()                                                 {}
+func (App) AllowForeground()                                          {}
+func (App) WithActivationToken(_ string, fn func())                   { fn() }
+func (App) Hide()                                                     {}
+func (App) Unhide()                                                   {}
+func (App) IsHidden() bool                                            { return false }
+func (App) IsActive() bool                                            { return false }
+func (App) SetBadge(string)                                           {}
+func (App) Badge() string                                             { return "" }
+func (App) Bounce(bool) int                                           { return 0 }
+func (App) CancelBounce(int)                                          {}
+func (App) SetDockIcon([]byte) error                                  { return errUnsupported }
+func (App) ShowAboutPanel(platform.AboutPanelOptions)                 {}
+func (App) PreferredLanguages() []string                              { return []string{"en-US"} }
+func (App) Region() platform.Region                                   { return platform.Region{FirstWeekday: -1} }
+func (App) SavedLocale() (string, bool)                               { return "", false }
+func (App) SaveLocale(string) bool                                    { return false }
+func (App) SetLanguages([]string, bool)                               {}
+func (App) Package() (platform.PackageInfo, bool)                     { return platform.PackageInfo{}, false }
+func (App) RegisterURLScheme(string, string, string) error            { return errUnsupported }
+func (App) UnregisterURLScheme(string, string, string) error          { return errUnsupported }
+func (App) IsURLSchemeRegistered(string, string, string) bool         { return false }
 func (App) SetOpenAtLogin(bool, string, string, string, string) error { return errUnsupported }
 func (App) OpenAtLogin(string, string, string, string) bool           { return false }
-func (App) OpenedAtLogin() bool                               { return false }
-func (App) SetDockMenu(*platform.Menu)                        {}
+func (App) OpenAtLoginState(string, string, string, string) (bool, error) {
+	return false, errUnsupported
+}
+func (App) OpenedAtLogin() bool        { return false }
+func (App) SetDockMenu(*platform.Menu) {}
 func (App) ClearBrowsingData(_ platform.DataStore, _ platform.SiteData, done func(error)) {
 	done(errUnsupported)
 }

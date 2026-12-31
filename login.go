@@ -46,8 +46,21 @@ func (a *Application) SetOpenAtLogin(open bool) error {
 
 // OpenAtLogin reports whether the app starts when the user logs in.
 func (a *Application) OpenAtLogin() bool {
+	open, _ := a.OpenAtLoginState()
+	return open
+}
+
+// OpenAtLoginState reports whether the app starts when the user logs in and
+// any error that prevented determining it. Missing login state is a
+// confirmed false state, not an error.
+func (a *Application) OpenAtLoginState() (bool, error) {
 	id, name := appID(), a.Name()
-	return onMainValue(func() bool { return backend().App().OpenAtLogin(id, packageSlug, name, loginArg) })
+	var enabled bool
+	var err error
+	onMain(func() {
+		enabled, err = backend().App().OpenAtLoginState(id, packageSlug, name, loginArg)
+	})
+	return enabled, err
 }
 
 // WasOpenedAtLogin reports whether the system started the app because the

@@ -397,6 +397,7 @@ type AppController interface {
 	// Linux desktop entry name linked into packaged builds ("" elsewhere).
 	SetOpenAtLogin(open bool, id, slug, name, arg string) error
 	OpenAtLogin(id, slug, name, arg string) bool
+	OpenAtLoginState(id, slug, name, arg string) (enabled bool, err error)
 	OpenedAtLogin() bool
 	// Package describes the application bundle the process runs from; ok
 	// is false for a plain executable (e.g. `go run`). Safe to call from
@@ -1373,7 +1374,7 @@ const (
 // MenuItem is a snapshot of a menu item. ID identifies the public item the
 // native item was built from.
 type MenuItem struct {
-	ID             int
+	ID int
 	// Key is the application's MenuItem.ID when set, used to match items
 	// across menu updates without replacing the native items.
 	Key            string

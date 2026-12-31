@@ -247,28 +247,31 @@ func (*Backend) ShowNotification(_ *platform.Notification, done func(error)) {
 
 type app struct{}
 
-func (app) SetActivationPolicy(string)                        {}
-func (app) Activate()                                         {}
-func (app) AllowForeground()                                  {}
-func (app) WithActivationToken(_ string, fn func())           { fn() }
-func (app) Hide()                                             {}
-func (app) Unhide()                                           {}
-func (app) IsHidden() bool                                    { return js.Global().Get("document").Get("hidden").Bool() }
-func (app) IsActive() bool                                    { return js.Global().Get("document").Call("hasFocus").Bool() }
-func (app) SetBadge(string)                                   {}
-func (app) Badge() string                                     { return "" }
-func (app) Bounce(bool) int                                   { return 0 }
-func (app) CancelBounce(int)                                  {}
-func (app) SetDockIcon([]byte) error                          { return errUnsupported }
-func (app) ShowAboutPanel(platform.AboutPanelOptions)         {}
-func (app) Package() (platform.PackageInfo, bool)             { return platform.PackageInfo{}, false }
-func (app) RegisterURLScheme(string, string, string) error    { return errUnsupported }
-func (app) UnregisterURLScheme(string, string, string) error  { return errUnsupported }
-func (app) IsURLSchemeRegistered(string, string, string) bool { return false }
+func (app) SetActivationPolicy(string)                                {}
+func (app) Activate()                                                 {}
+func (app) AllowForeground()                                          {}
+func (app) WithActivationToken(_ string, fn func())                   { fn() }
+func (app) Hide()                                                     {}
+func (app) Unhide()                                                   {}
+func (app) IsHidden() bool                                            { return js.Global().Get("document").Get("hidden").Bool() }
+func (app) IsActive() bool                                            { return js.Global().Get("document").Call("hasFocus").Bool() }
+func (app) SetBadge(string)                                           {}
+func (app) Badge() string                                             { return "" }
+func (app) Bounce(bool) int                                           { return 0 }
+func (app) CancelBounce(int)                                          {}
+func (app) SetDockIcon([]byte) error                                  { return errUnsupported }
+func (app) ShowAboutPanel(platform.AboutPanelOptions)                 {}
+func (app) Package() (platform.PackageInfo, bool)                     { return platform.PackageInfo{}, false }
+func (app) RegisterURLScheme(string, string, string) error            { return errUnsupported }
+func (app) UnregisterURLScheme(string, string, string) error          { return errUnsupported }
+func (app) IsURLSchemeRegistered(string, string, string) bool         { return false }
 func (app) SetOpenAtLogin(bool, string, string, string, string) error { return errUnsupported }
 func (app) OpenAtLogin(string, string, string, string) bool           { return false }
-func (app) OpenedAtLogin() bool                               { return false }
-func (app) SetDockMenu(*platform.Menu)                        {}
+func (app) OpenAtLoginState(string, string, string, string) (bool, error) {
+	return false, errUnsupported
+}
+func (app) OpenedAtLogin() bool        { return false }
+func (app) SetDockMenu(*platform.Menu) {}
 func (app) ClearBrowsingData(_ platform.DataStore, _ platform.SiteData, done func(error)) {
 	done(errUnsupported)
 }

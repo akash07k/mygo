@@ -2819,8 +2819,10 @@ as in Tauri:
   with `SMAppService.mainAppService` on macOS 13+ (a launch agent running
   `open -a` on macOS 12; both need a bundle), writes an XDG autostart entry
   on Linux, and a value of `HKCU\…\CurrentVersion\Run` on Windows, where
-  `OpenAtLogin` also honors Task Manager's `StartupApproved` (odd first byte:
-  disabled). The Linux, Windows and launch agent commands pass
+  `OpenAtLoginState` also honors Task Manager's `StartupApproved` (odd first byte:
+  disabled) and propagates query errors; `OpenAtLogin` keeps its Boolean
+  compatibility by treating a failed query as disabled. The Linux, Windows
+  and launch agent commands pass
   `--mygo-opened-at-login`, which the package removes from `os.Args` at
   init and `WasOpenedAtLogin` reports; macOS login items are recognized by
   `keyAELaunchedAsLogInItem` in the launch Apple Event instead.

@@ -4,6 +4,7 @@ package mygo
 
 import (
 	"context"
+	"errors"
 	"net/url"
 	"os"
 	"os/exec"
@@ -74,17 +75,27 @@ func TestPackageInfo(t *testing.T) {
 func TestOpenAtLogin(t *testing.T) {
 	defer func(s string) { packageSlug = s }(packageSlug)
 	packageSlug = "my-app"
-	if App.OpenAtLogin() || App.WasOpenedAtLogin() {
+	if open, err := App.OpenAtLoginState(); err != nil || open || App.WasOpenedAtLogin() {
 		t.Fatal("the test binary does not start at login")
 	}
 	if err := App.SetOpenAtLogin(true); err != nil {
 		t.Fatal(err)
 	}
-	if !App.OpenAtLogin() || fb.LoginItem != appID()+" "+App.Name()+" "+loginArg || fb.LoginSlug != "my-app" {
+	if open, err := App.OpenAtLoginState(); err != nil || !open || !App.OpenAtLogin() ||
+		fb.LoginItem != appID()+" "+App.Name()+" "+loginArg || fb.LoginSlug != "my-app" {
 		t.Errorf("login item = %q, slug = %q", fb.LoginItem, fb.LoginSlug)
 	}
 	if err := App.SetOpenAtLogin(false); err != nil || App.OpenAtLogin() {
 		t.Errorf("SetOpenAtLogin(false): %v", err)
+	}
+	queryErr := errors.New("cannot query login item")
+	fb.LoginItemError = queryErr
+	t.Cleanup(func() { fb.LoginItemError = nil })
+	if open, err := App.OpenAtLoginState(); open || !errors.Is(err, queryErr) {
+		t.Errorf("OpenAtLoginState = %v, %v; want false, query error", open, err)
+	}
+	if App.OpenAtLogin() {
+		t.Error("OpenAtLogin reported true after its query failed")
 	}
 
 	args, ok := takeLoginArg([]string{"app", "-v", loginArg, "file.txt"})

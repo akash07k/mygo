@@ -83,30 +83,42 @@ func (a appController) SetOpenAtLogin(open bool, id, slug, name, arg string) err
 	return nil
 }
 
-func autostartEnabled(path string) (exists, enabled bool) {
+func autostartEnabled(path string) (exists, enabled bool, err error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return false, false
+		if errors.Is(err, fs.ErrNotExist) {
+			return false, false, nil
+		}
+		return false, false, err
 	}
 	for line := range strings.SplitSeq(string(data), "\n") {
 		switch strings.TrimSpace(line) {
 		case "Hidden=true", "X-GNOME-Autostart-enabled=false":
-			return true, false // turned off in the desktop's settings
+			return true, false, nil // turned off in the desktop's settings
 		}
 	}
-	return true, true
+	return true, true, nil
 }
 
 func (a appController) OpenAtLogin(id, slug, name, arg string) bool {
+	open, _ := a.OpenAtLoginState(id, slug, name, arg)
+	return open
+}
+
+func (a appController) OpenAtLoginState(id, slug, name, arg string) (bool, error) {
 	path, legacy := autostartEntries(id, slug)
-	if exists, enabled := autostartEnabled(path); exists {
-		return enabled
+	exists, enabled, err := autostartEnabled(path)
+	if err != nil {
+		return false, err
+	}
+	if exists {
+		return enabled, nil
 	}
 	if legacy != "" {
-		_, enabled := autostartEnabled(legacy)
-		return enabled
+		_, enabled, err = autostartEnabled(legacy)
+		return enabled, err
 	}
-	return false
+	return false, nil
 }
 
 // OpenedAtLogin reports false: the autostart entry passes the login

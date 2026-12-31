@@ -76,19 +76,30 @@ func (a appController) SetOpenAtLogin(open bool, appID, _, name, arg string) err
 }
 
 func (a appController) OpenAtLogin(appID, _, name, arg string) bool {
-	ok := false
+	open, _ := a.OpenAtLoginState(appID, "", name, arg)
+	return open
+}
+
+func (a appController) OpenAtLoginState(appID, _, name, arg string) (ok bool, err error) {
 	withPool(func() {
-		if _, err := bundlePath(); err != nil {
+		if _, err = bundlePath(); err != nil {
 			return
 		}
 		if svc := mainAppService(); svc != 0 {
 			ok = sendInt(svc, "status") == smEnabled
 			return
 		}
-		_, err := os.Stat(launchAgentPath(appID))
-		ok = err == nil
+		_, statErr := os.Stat(launchAgentPath(appID))
+		switch {
+		case statErr == nil:
+			ok = true
+		case errors.Is(statErr, fs.ErrNotExist):
+			ok = false
+		default:
+			err = statErr
+		}
 	})
-	return ok
+	return ok, err
 }
 
 // OpenedAtLogin reports whether the launch Apple Event said the app was

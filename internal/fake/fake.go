@@ -28,8 +28,8 @@ var ErrNoReply = errors.New("fake: no reply")
 
 // Backend is a fake platform backend.
 type Backend struct {
-	h      platform.AppHandler
-	mainID atomic.Uint64 // set by Init, read from any goroutine
+	h        platform.AppHandler
+	mainID   atomic.Uint64 // set by Init, read from any goroutine
 	signal   chan struct{}
 	wake     chan struct{}
 	quit     chan struct{}
@@ -124,6 +124,8 @@ type Backend struct {
 	LoginItem string
 	// LoginSlug is the Linux desktop entry slug passed to SetOpenAtLogin.
 	LoginSlug string
+	// LoginItemError is what querying LoginItem reports.
+	LoginItemError error
 	// DockMenu is the menu of the Dock icon.
 	DockMenu *platform.Menu
 	// Active is what App.IsActive answers; SetActive changes it.
@@ -1069,15 +1071,19 @@ func (w *Window) IsFullScreen() bool   { w.mu.Lock(); defer w.mu.Unlock(); retur
 func (w *Window) Center()              { w.mu.Lock(); w.centers++; w.mu.Unlock() }
 
 // Centers returns how many times Center was called.
-func (w *Window) Centers() int                    { w.mu.Lock(); defer w.mu.Unlock(); return w.centers }
-func (w *Window) SetOpacity(v float64)            { w.mu.Lock(); w.opacity = v; w.mu.Unlock() }
-func (w *Window) Opacity() float64                { w.mu.Lock(); defer w.mu.Unlock(); return w.opacity }
-func (w *Window) SetHasShadow(bool)               {}
-func (w *Window) HasShadow() bool                 { return true }
-func (w *Window) SetIgnoreMouseEvents(v bool)     { w.mu.Lock(); w.ignoreMouse = v; w.mu.Unlock() }
-func (w *Window) IgnoresMouseEvents() bool        { w.mu.Lock(); defer w.mu.Unlock(); return w.ignoreMouse }
-func (w *Window) SetContentProtection(v bool)     { w.mu.Lock(); w.contentProtection = v; w.mu.Unlock() }
-func (w *Window) ContentProtected() bool          { w.mu.Lock(); defer w.mu.Unlock(); return w.contentProtection }
+func (w *Window) Centers() int                { w.mu.Lock(); defer w.mu.Unlock(); return w.centers }
+func (w *Window) SetOpacity(v float64)        { w.mu.Lock(); w.opacity = v; w.mu.Unlock() }
+func (w *Window) Opacity() float64            { w.mu.Lock(); defer w.mu.Unlock(); return w.opacity }
+func (w *Window) SetHasShadow(bool)           {}
+func (w *Window) HasShadow() bool             { return true }
+func (w *Window) SetIgnoreMouseEvents(v bool) { w.mu.Lock(); w.ignoreMouse = v; w.mu.Unlock() }
+func (w *Window) IgnoresMouseEvents() bool    { w.mu.Lock(); defer w.mu.Unlock(); return w.ignoreMouse }
+func (w *Window) SetContentProtection(v bool) { w.mu.Lock(); w.contentProtection = v; w.mu.Unlock() }
+func (w *Window) ContentProtected() bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.contentProtection
+}
 func (w *Window) SetVibrancy(string)              {}
 func (w *Window) SetVibrancyTint(*platform.Color) {}
 func (w *Window) SetActiveAppearance(v bool)      { w.mu.Lock(); w.active = v; w.mu.Unlock() }
@@ -1455,9 +1461,17 @@ func (a app) SetOpenAtLogin(open bool, id, slug, name, arg string) error {
 }
 
 func (a app) OpenAtLogin(id, slug, name, arg string) bool {
+	open, _ := a.OpenAtLoginState(id, slug, name, arg)
+	return open
+}
+
+func (a app) OpenAtLoginState(id, slug, name, arg string) (bool, error) {
 	a.b.mu.Lock()
 	defer a.b.mu.Unlock()
-	return a.b.LoginItem == id+" "+name+" "+arg && a.b.LoginSlug == slug
+	if a.b.LoginItemError != nil {
+		return false, a.b.LoginItemError
+	}
+	return a.b.LoginItem == id+" "+name+" "+arg && a.b.LoginSlug == slug, nil
 }
 
 func (app) OpenedAtLogin() bool { return false }

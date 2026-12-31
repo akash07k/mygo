@@ -307,14 +307,20 @@ Linux the user's other recent files stay.
 if err := mygo.App.SetOpenAtLogin(true); err != nil {
 	log.Println(err)
 }
-enabled := mygo.App.OpenAtLogin()
+enabled, err := mygo.App.OpenAtLoginState()
+if err != nil {
+	log.Println(err)
+}
 ```
 
 Offer it as a setting. The app becomes a login item of the user on macOS
 13 and later (which needs the packaged app), a launch agent on macOS 12, an
 XDG autostart entry on Linux and a Run entry of the user on Windows, which
-the system's settings list and can turn off. `WasOpenedAtLogin` tells a
-launch at login apart, to start in the background:
+the system's settings list and can turn off. `OpenAtLoginState` distinguishes
+that confirmed disabled state from an error reading the system's startup
+settings. `OpenAtLogin` remains available when a Boolean best-effort query is
+enough. `WasOpenedAtLogin` tells a launch at login apart, to start in the
+background:
 
 ```go
 mygo.NewWindow(mygo.WindowOptions{URL: "/", Hidden: mygo.App.WasOpenedAtLogin()})

@@ -46,16 +46,40 @@ func (a appController) SetOpenAtLogin(open bool, id, _, name, arg string) error 
 }
 
 func (a appController) OpenAtLogin(id, _, name, arg string) bool {
+	open, _ := a.OpenAtLoginState(id, "", name, arg)
+	return open
+}
+
+func (a appController) OpenAtLoginState(id, _, name, arg string) (bool, error) {
 	cmd, err := loginCommand(arg)
 	if err != nil {
-		return false
+		return false, err
 	}
-	if got, ok := regGet(hkeyCurrentUser, runKey, id); !ok || !strings.EqualFold(got, cmd) {
-		return false
+	return startupEnabled(id, cmd,
+		func(name string) (string, bool, error) {
+			return regGetState(hkeyCurrentUser, runKey, name)
+		},
+		func(name string) ([]byte, bool, error) {
+			return regGetBytesState(hkeyCurrentUser, approvedKey, name)
+		},
+	)
+}
+
+func startupEnabled(
+	id, command string,
+	run func(string) (string, bool, error),
+	approved func(string) ([]byte, bool, error),
+) (bool, error) {
+	got, ok, err := run(id)
+	if err != nil || !ok || !strings.EqualFold(got, command) {
+		return false, err
 	}
 	// The first byte is odd when the entry is turned off.
-	state, ok := regGetBytes(hkeyCurrentUser, approvedKey, id)
-	return !ok || len(state) == 0 || state[0]&1 == 0
+	state, ok, err := approved(id)
+	if err != nil {
+		return false, err
+	}
+	return !ok || len(state) == 0 || state[0]&1 == 0, nil
 }
 
 // OpenedAtLogin reports false: the Run entry passes the login argument
